@@ -1,0 +1,9 @@
+{
+  "client_id": "https://raw.githubusercontent.com/Vhailors/cimd-meta/main/client-metadata.json",
+  "client_name": "redcat-audtest-client",
+  "redirect_uris": ["https://mcp.tangem.org/callback"],
+  "token_endpoint_auth_method": "none",
+  "grant_types": ["client_credentials", "authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:token-exchange"],
+  "response_types": ["code"],
+  "scope": "mcp offline_access"
+}
