@@ -1,0 +1,9 @@
+{
+  "client_id": "http://159.195.60.224:8093/cimd.json",
+  "client_name": "Security Validation Client",
+  "redirect_uris": ["http://159.195.60.224:8093/cb"],
+  "token_endpoint_auth_method": "none",
+  "grant_types": ["client_credentials", "authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:token-exchange"],
+  "response_types": ["code"],
+  "scope": "mcp"
+}

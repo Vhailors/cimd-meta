@@ -1,0 +1,7 @@
+{
+  "client_id": "https://vhailors.github.io/rc-mcp-cimd/client-a.json",
+  "client_name": "rc-mcp-cimd-a",
+  "token_endpoint_auth_method": "none",
+  "grant_types": ["client_credentials"],
+  "response_types": []
+}

@@ -1,0 +1,14 @@
+HTTP/2 400 
+date: Sat, 05 Dec 2026 23:09:01 GMT
+content-type: application/problem+json
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+x-frame-options: DENY
+cf-cache-status: DYNAMIC
+set-cookie: __cf_bm=Ffhz35B72ndDceWbx4jsgs1jHZBkCiQpbxWgjw6kI7o-1796512141.5701456-1.0.1.1-nkStqqUD8Pc_TNE1v5wUXniLpce3iTPKYgPdDv.FfaU_xErBXXb1wuUUVVWCYVnImymBoctrOgkv15Wbc9ZsEV4K3Pnqgvc1eaXLUqztkD9UGNszCBQ89xbplQ5S6Ust; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=tangem.org; Expires=Sat, 05 Dec 2026 23:39:01 GMT
+server: cloudflare
+cf-ray: a656b754cc3365fd-AMS
+

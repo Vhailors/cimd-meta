@@ -1,0 +1,1 @@
+{"client_id": "https://webhook.site/96830185-2914-48c7-b07a-7ca711d55b08", "client_name": "authz-research-probe", "grant_types": ["client_credentials"], "response_types": ["code"], "token_endpoint_auth_method": "none", "scope": "mcp", "redirect_uris": ["https://webhook.site/96830185-2914-48c7-b07a-7ca711d55b08"]}

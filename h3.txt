@@ -1,0 +1,16 @@
+HTTP/2 302 
+date: Sat, 05 Dec 2026 23:12:30 GMT
+content-length: 0
+location: http://authentication.tangem.org/device_authorize
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+x-frame-options: DENY
+set-cookie: MCP_AUTHORIZATION_SERVER_SESSIONID=MjU0OWM0MjctNzNjYy00NjRkLTkxM2ItMzEwN2ZmMzYyZmRl; Path=/; Secure; HttpOnly; SameSite=Lax
+set-cookie: __cf_bm=qx4G6WrKkjCTNgY.eCumy8ygUUfqnOnb8tI0KpV5la8-1796512350.1556492-1.0.1.1-rKbcqsI26eZK8RdU0uQKXYDwUUIzkXsc2tcCyvsw3rbHKxpcP1o1VCPUTrhqfOqrHXUJXI6yTEKlWN7_MElN8ydlQmF3mwFG4a0CCQA7F64A0XTaJiJsFrUTiJnojrEV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=tangem.org; Expires=Sat, 05 Dec 2026 23:42:30 GMT
+cf-cache-status: DYNAMIC
+server: cloudflare
+cf-ray: a656bc6c7e9fd2fa-FRA
+

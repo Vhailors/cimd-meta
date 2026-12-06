@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="color-scheme" content="light dark"/>
+    <link rel="icon" href="data:,"/>
+    <title>Connect Tangem to MCP Server</title>
+    <style>
+        :root {
+            --color-bg-primary: #F4F4F4;
+            --color-bg-secondary: #FFFFFF;
+            --color-bg-opaque-primary: rgba(15, 15, 15, 0.05);
+            --color-bg-inverse: #0F0F0F;
+            --color-bg-status-info: #0090F9;
+            --color-bg-overlay: rgba(15, 15, 15, 0.2);
+            --color-bg-material: rgba(250, 250, 250, 0.8);
+            --color-border-material: rgba(255, 255, 255, 0.6);
+            --color-text-primary: #0F0F0F;
+            --color-text-secondary: rgba(15, 15, 15, 0.6);
+            --color-text-inverse: #FFFFFF;
+            --color-text-static-light: #FFFFFF;
+            --color-status-error: #FE4142;
+            --color-status-error-bg: #FFE8EC;
+            --color-status-error-border: #FFC0C3;
+            --color-status-warning: #E68A03;
+            --color-status-warning-bg: #FEF5E5;
+            --color-status-warning-border: #F7CA75;
+            --shadow-material: 0 8px 40px 0 rgba(0, 0, 0, 0.12);
+            --font-base: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #0F0F0F;
+                --color-bg-secondary: #1E1E1E;
+                --color-bg-opaque-primary: rgba(255, 255, 255, 0.05);
+                --color-bg-inverse: #FFFFFF;
+                --color-bg-overlay: rgba(0, 0, 0, 0.6);
+                --color-bg-material: rgba(40, 40, 40, 0.8);
+                --color-border-material: rgba(255, 255, 255, 0.08);
+                --color-text-primary: #FFFFFF;
+                --color-text-secondary: rgba(255, 255, 255, 0.6);
+                --color-text-inverse: #0F0F0F;
+                --color-status-error-bg: rgba(254, 65, 66, 0.12);
+                --color-status-error-border: rgba(254, 65, 66, 0.32);
+                --color-status-warning-bg: rgba(230, 138, 3, 0.12);
+                --color-status-warning-border: rgba(230, 138, 3, 0.4);
+                --shadow-material: 0 8px 40px 0 rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            font-family: var(--font-base);
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, p {
+            margin: 0;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .text-secondary {
+            color: var(--color-text-secondary);
+        }
+
+        .text-subheading {
+            font-size: 14px;
+            line-height: 18px;
+            letter-spacing: 0.05px;
+        }
+
+        .text-caption {
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0.16px;
+        }
+
+        .logo {
+            display: block;
+            flex-shrink: 0;
+            width: 86px;
+            height: 28px;
+            color: var(--color-text-primary);
+        }
+
+        .secure-note {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 0.16px;
+        }
+
+        .secure-note svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+        }
+
+        .icon-button {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 6px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--color-bg-opaque-primary);
+            color: var(--color-text-primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .icon-button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-width: 80px;
+            height: 48px;
+            padding: 12px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--color-bg-opaque-primary);
+            color: var(--color-text-primary);
+            font-size: 16px;
+            line-height: 20px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button-primary {
+            background: var(--color-bg-inverse);
+            color: var(--color-text-inverse);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 36px;
+            padding: 8px 12px 8px 8px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: var(--color-bg-opaque-primary);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            line-height: 18px;
+            letter-spacing: 0.05px;
+        }
+
+        .badge svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+        }
+
+        .badge-error {
+            border-color: var(--color-status-error-border);
+            background: var(--color-status-error-bg);
+            color: var(--color-status-error);
+        }
+
+        .badge-warning {
+            border-color: var(--color-status-warning-border);
+            background: var(--color-status-warning-bg);
+            color: var(--color-status-warning);
+        }
+
+        .status-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 166px 24px 182px;
+        }
+
+        .status-layout {
+            display: flex;
+            align-items: center;
+            gap: 221px;
+            width: 985px;
+            max-width: 100%;
+        }
+
+        .status-layout-single {
+            width: 985px;
+        }
+
+        .status-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 32px;
+            width: 400px;
+            min-height: 452px;
+        }
+
+        .status-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 32px;
+        }
+
+        .status-text {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-title {
+            font-size: 44px;
+            font-weight: 600;
+            line-height: 52px;
+            letter-spacing: -0.1px;
+        }
+
+        .status-description {
+            color: var(--color-text-secondary);
+        }
+
+        .status-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-actions {
+            display: none;
+        }
+
+        @media (max-width: 1032px) {
+            .status-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .status-page {
+                align-items: stretch;
+                padding: 24px 24px calc(16px + env(safe-area-inset-bottom));
+            }
+
+            .status-layout, .status-layout-single {
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .status-column {
+                width: 100%;
+                min-height: 0;
+                flex: 1;
+            }
+
+            .status-content {
+                gap: 20px;
+            }
+
+            .status-content .logo {
+                margin-bottom: 40px;
+            }
+
+            .status-text {
+                gap: 8px;
+            }
+
+            .status-title {
+                font-size: 28px;
+                line-height: 34px;
+                letter-spacing: 0.32px;
+            }
+
+            .status-column > .secure-note, .status-footer .secure-note {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<style>
+    .qr-card {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        width: 364px;
+        padding: 12px 10px 8px;
+        border-radius: 36px;
+        background: var(--color-bg-secondary);
+        box-shadow: var(--shadow-material);
+    }
+
+    .qr-frame {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .qr-image {
+        display: block;
+        width: 120%;
+        margin: -10%;
+        aspect-ratio: 1;
+        image-rendering: pixelated;
+    }
+
+    .qr-caption {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 22px 14px;
+    }
+
+    .qr-caption-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .qr-sheet .qr-caption {
+        justify-content: center;
+        padding: 0 16px 16px;
+        text-align: center;
+    }
+
+    .qr-sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: var(--color-bg-overlay);
+    }
+
+    .qr-sheet {
+        position: fixed;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        left: 8px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 12px 12px 8px;
+        border-radius: 40px;
+        background: var(--color-bg-secondary);
+        box-shadow: var(--shadow-material);
+    }
+
+    .qr-sheet .qr-frame {
+        width: min(300px, 100%);
+    }
+
+    .qr-sheet-close {
+        align-self: flex-end;
+        width: 40px;
+        height: 40px;
+        padding: 10px;
+    }
+
+    .qr-sheet[hidden], .qr-sheet-backdrop[hidden] {
+        display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .qr-image {
+            filter: invert(1);
+            mix-blend-mode: lighten;
+        }
+    }
+
+    @media (max-width: 1032px) {
+        .qr-card {
+            display: none;
+        }
+    }
+
+    @media (min-width: 1033px) {
+        .qr-sheet, .qr-sheet-backdrop {
+            display: none;
+        }
+    }
+</style>
+<main class="status-page">
+    <div class="status-layout">
+        <section class="status-column">
+            <div class="status-content" data-state="pending">
+                <div class="status-text">
+                    <svg class="logo" viewBox="0 0 87 28" fill="none" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Tangem">
+    <path fill="currentColor"
+          d="M4.79688 22.6562H3.41113C2.21695 22.6562 1.62073 22.6563 1.16406 22.4238C0.762801 22.2204 0.437244 21.8944 0.232422 21.4932C-7.39604e-05 21.0365 0 20.4394 0 19.2451V13.3018H4.79688V22.6562ZM14.3926 19.2451C14.3926 20.4394 14.3927 21.0365 14.1602 21.4932C13.9553 21.8944 13.6298 22.2204 13.2285 22.4238C12.7718 22.6563 12.1756 22.6562 10.9814 22.6562H9.5957V13.9658L9.59473 13.3018H14.3926V19.2451ZM54.0068 9.18262C55.5973 9.18262 56.5594 9.9036 57.1143 10.8652V9.38574H59.3516V18.3369C59.3331 21.185 57.4286 22.6093 54.4326 22.6094C51.3995 22.6094 50.0304 21.241 49.7715 19.3916H52.0283C52.2133 20.3532 52.9531 20.9082 54.4141 20.9082C56.1523 20.9081 57.1141 20.0389 57.1143 18.3008V16.876C56.5779 17.8007 55.3752 18.6699 53.9512 18.6699C51.5287 18.6697 49.6613 16.8578 49.6611 14.0654V13.9355C49.6612 11.217 51.5102 9.18271 54.0068 9.18262ZM33.7725 9.18262C35.9363 9.18262 37.6376 10.0703 37.6377 12.7148V19.0586H35.4365V17.875C34.8077 18.7071 33.957 19.2432 32.4775 19.2432C30.7022 19.2431 29.2412 18.3927 29.2412 16.377C29.2412 14.1206 31.4241 13.3066 34.1982 13.3066H35.4004V12.8076C35.4004 11.513 34.9557 10.8652 33.6426 10.8652C32.4778 10.8654 31.905 11.4204 31.7939 12.3818H29.6299C29.815 10.1257 31.6087 9.18262 33.7725 9.18262ZM65.7656 9.18262C68.1699 9.18262 70.334 10.607 70.334 14.0654V14.7129H63.251C63.3251 16.5435 64.2497 17.5791 65.9141 17.5791C67.2641 17.5791 67.9673 17.0428 68.1338 16.0996H70.2969C69.9824 18.1339 68.3366 19.2432 65.8584 19.2432C63.0104 19.2431 60.9571 17.3757 60.957 14.3242V14.1758C60.9572 11.18 63.0102 9.18281 65.7656 9.18262ZM25.9746 9.38574H28.1016V11.0693H25.9746V16.1553C25.9747 17.0058 26.3813 17.3945 27.084 17.3945C27.5277 17.3945 27.8605 17.3384 28.1748 17.209V18.9844C27.8235 19.1138 27.343 19.2246 26.6592 19.2246C24.7358 19.2246 23.7363 18.1894 23.7363 16.3584V11.0693H22.4424V9.38574H23.7363V7.25879H25.9746V9.38574ZM44.8447 9.18262C46.7866 9.18262 48.1552 10.3106 48.1553 12.9736V19.0586H45.918V13.1777C45.918 11.7167 45.3257 11.0508 43.9941 11.0508C42.7365 11.0508 41.7197 11.8273 41.7197 13.3623V19.0586H39.4814V9.38574H41.7197V10.9209C42.1822 9.97783 43.2544 9.18266 44.8447 9.18262ZM83.1152 9.18262C84.8906 9.18262 86.3329 10.2736 86.333 12.9365V19.0586H84.0957V13.085C84.0957 11.6611 83.4854 11.0509 82.376 11.0508C81.2664 11.0508 80.2492 11.7902 80.249 13.2695V19.0586H78.0107V13.085C78.0107 11.661 77.3821 11.0508 76.291 11.0508C75.1814 11.0508 74.1642 11.7902 74.1641 13.2695V19.0586H71.9258V9.38574H74.1641V10.8652C74.6265 9.95915 75.6806 9.18266 77.1045 9.18262C78.3621 9.18262 79.3609 9.71884 79.8418 10.9209C80.5816 9.71886 81.9131 9.18264 83.1152 9.18262ZM34.2529 14.7129C32.5518 14.7129 31.4611 15.1008 31.4609 16.2842C31.4609 17.0979 31.905 17.6348 33.0146 17.6348C34.383 17.6346 35.4004 16.9128 35.4004 15.6738V14.7129H34.2529ZM54.5801 10.9395C52.9158 10.9396 51.9542 12.1417 51.9541 13.8984V14.0469C51.9542 15.8407 53.0643 16.9502 54.5068 16.9502C56.0601 16.95 57.1884 15.8404 57.1885 13.9912V13.8613C57.1884 12.0306 56.189 10.9395 54.5801 10.9395ZM65.7656 10.8105C64.4159 10.8107 63.5101 11.7163 63.2881 13.2139H68.1152C68.0041 11.5497 67.1526 10.8105 65.7656 10.8105ZM10.9814 4.66602C12.1755 4.66602 12.7719 4.66606 13.2285 4.89844C13.6298 5.10187 13.9553 5.42875 14.1602 5.83008C14.3925 6.28672 14.3926 6.88312 14.3926 8.07715V9.34375H0V8.07715C6.52427e-10 6.88313 3.42274e-05 6.28672 0.232422 5.83008C0.435856 5.42875 0.76273 5.10326 1.16406 4.89844C1.6207 4.66605 2.21711 4.66602 3.41113 4.66602H10.9814Z"/>
+</svg>
+                    <h1 class="status-title">Connect Tangem<br/>to MCP Server</h1>
+                    <p class="status-description">Scan the QR code with your phone to authorize this connection.</p>
+                </div>
+            </div>
+            <div class="status-content" data-state="cancelled" hidden>
+                <div class="status-text">
+                    <svg class="logo" viewBox="0 0 87 28" fill="none" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Tangem">
+    <path fill="currentColor"
+          d="M4.79688 22.6562H3.41113C2.21695 22.6562 1.62073 22.6563 1.16406 22.4238C0.762801 22.2204 0.437244 21.8944 0.232422 21.4932C-7.39604e-05 21.0365 0 20.4394 0 19.2451V13.3018H4.79688V22.6562ZM14.3926 19.2451C14.3926 20.4394 14.3927 21.0365 14.1602 21.4932C13.9553 21.8944 13.6298 22.2204 13.2285 22.4238C12.7718 22.6563 12.1756 22.6562 10.9814 22.6562H9.5957V13.9658L9.59473 13.3018H14.3926V19.2451ZM54.0068 9.18262C55.5973 9.18262 56.5594 9.9036 57.1143 10.8652V9.38574H59.3516V18.3369C59.3331 21.185 57.4286 22.6093 54.4326 22.6094C51.3995 22.6094 50.0304 21.241 49.7715 19.3916H52.0283C52.2133 20.3532 52.9531 20.9082 54.4141 20.9082C56.1523 20.9081 57.1141 20.0389 57.1143 18.3008V16.876C56.5779 17.8007 55.3752 18.6699 53.9512 18.6699C51.5287 18.6697 49.6613 16.8578 49.6611 14.0654V13.9355C49.6612 11.217 51.5102 9.18271 54.0068 9.18262ZM33.7725 9.18262C35.9363 9.18262 37.6376 10.0703 37.6377 12.7148V19.0586H35.4365V17.875C34.8077 18.7071 33.957 19.2432 32.4775 19.2432C30.7022 19.2431 29.2412 18.3927 29.2412 16.377C29.2412 14.1206 31.4241 13.3066 34.1982 13.3066H35.4004V12.8076C35.4004 11.513 34.9557 10.8652 33.6426 10.8652C32.4778 10.8654 31.905 11.4204 31.7939 12.3818H29.6299C29.815 10.1257 31.6087 9.18262 33.7725 9.18262ZM65.7656 9.18262C68.1699 9.18262 70.334 10.607 70.334 14.0654V14.7129H63.251C63.3251 16.5435 64.2497 17.5791 65.9141 17.5791C67.2641 17.5791 67.9673 17.0428 68.1338 16.0996H70.2969C69.9824 18.1339 68.3366 19.2432 65.8584 19.2432C63.0104 19.2431 60.9571 17.3757 60.957 14.3242V14.1758C60.9572 11.18 63.0102 9.18281 65.7656 9.18262ZM25.9746 9.38574H28.1016V11.0693H25.9746V16.1553C25.9747 17.0058 26.3813 17.3945 27.084 17.3945C27.5277 17.3945 27.8605 17.3384 28.1748 17.209V18.9844C27.8235 19.1138 27.343 19.2246 26.6592 19.2246C24.7358 19.2246 23.7363 18.1894 23.7363 16.3584V11.0693H22.4424V9.38574H23.7363V7.25879H25.9746V9.38574ZM44.8447 9.18262C46.7866 9.18262 48.1552 10.3106 48.1553 12.9736V19.0586H45.918V13.1777C45.918 11.7167 45.3257 11.0508 43.9941 11.0508C42.7365 11.0508 41.7197 11.8273 41.7197 13.3623V19.0586H39.4814V9.38574H41.7197V10.9209C42.1822 9.97783 43.2544 9.18266 44.8447 9.18262ZM83.1152 9.18262C84.8906 9.18262 86.3329 10.2736 86.333 12.9365V19.0586H84.0957V13.085C84.0957 11.6611 83.4854 11.0509 82.376 11.0508C81.2664 11.0508 80.2492 11.7902 80.249 13.2695V19.0586H78.0107V13.085C78.0107 11.661 77.3821 11.0508 76.291 11.0508C75.1814 11.0508 74.1642 11.7902 74.1641 13.2695V19.0586H71.9258V9.38574H74.1641V10.8652C74.6265 9.95915 75.6806 9.18266 77.1045 9.18262C78.3621 9.18262 79.3609 9.71884 79.8418 10.9209C80.5816 9.71886 81.9131 9.18264 83.1152 9.18262ZM34.2529 14.7129C32.5518 14.7129 31.4611 15.1008 31.4609 16.2842C31.4609 17.0979 31.905 17.6348 33.0146 17.6348C34.383 17.6346 35.4004 16.9128 35.4004 15.6738V14.7129H34.2529ZM54.5801 10.9395C52.9158 10.9396 51.9542 12.1417 51.9541 13.8984V14.0469C51.9542 15.8407 53.0643 16.9502 54.5068 16.9502C56.0601 16.95 57.1884 15.8404 57.1885 13.9912V13.8613C57.1884 12.0306 56.189 10.9395 54.5801 10.9395ZM65.7656 10.8105C64.4159 10.8107 63.5101 11.7163 63.2881 13.2139H68.1152C68.0041 11.5497 67.1526 10.8105 65.7656 10.8105ZM10.9814 4.66602C12.1755 4.66602 12.7719 4.66606 13.2285 4.89844C13.6298 5.10187 13.9553 5.42875 14.1602 5.83008C14.3925 6.28672 14.3926 6.88312 14.3926 8.07715V9.34375H0V8.07715C6.52427e-10 6.88313 3.42274e-05 6.28672 0.232422 5.83008C0.435856 5.42875 0.76273 5.10326 1.16406 4.89844C1.6207 4.66605 2.21711 4.66602 3.41113 4.66602H10.9814Z"/>
+</svg>
+                    <h1 class="status-title">Connection cancelled</h1>
+                    <p class="status-description">Request cancelled in the Tangem app.<br/>Ask your agent to reconnect
+                        whenever you’re ready.</p>
+                </div>
+                <span class="badge badge-error">
+                    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="10" cy="10" r="8.333" fill="currentColor"/>
+    <path d="M10 5.833v5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="10" cy="13.75" r="1.042" fill="#FFFFFF"/>
+</svg>
+                    Cancelled
+                </span>
+            </div>
+            <div class="status-content" data-state="expired" hidden>
+                <div class="status-text">
+                    <svg class="logo" viewBox="0 0 87 28" fill="none" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Tangem">
+    <path fill="currentColor"
+          d="M4.79688 22.6562H3.41113C2.21695 22.6562 1.62073 22.6563 1.16406 22.4238C0.762801 22.2204 0.437244 21.8944 0.232422 21.4932C-7.39604e-05 21.0365 0 20.4394 0 19.2451V13.3018H4.79688V22.6562ZM14.3926 19.2451C14.3926 20.4394 14.3927 21.0365 14.1602 21.4932C13.9553 21.8944 13.6298 22.2204 13.2285 22.4238C12.7718 22.6563 12.1756 22.6562 10.9814 22.6562H9.5957V13.9658L9.59473 13.3018H14.3926V19.2451ZM54.0068 9.18262C55.5973 9.18262 56.5594 9.9036 57.1143 10.8652V9.38574H59.3516V18.3369C59.3331 21.185 57.4286 22.6093 54.4326 22.6094C51.3995 22.6094 50.0304 21.241 49.7715 19.3916H52.0283C52.2133 20.3532 52.9531 20.9082 54.4141 20.9082C56.1523 20.9081 57.1141 20.0389 57.1143 18.3008V16.876C56.5779 17.8007 55.3752 18.6699 53.9512 18.6699C51.5287 18.6697 49.6613 16.8578 49.6611 14.0654V13.9355C49.6612 11.217 51.5102 9.18271 54.0068 9.18262ZM33.7725 9.18262C35.9363 9.18262 37.6376 10.0703 37.6377 12.7148V19.0586H35.4365V17.875C34.8077 18.7071 33.957 19.2432 32.4775 19.2432C30.7022 19.2431 29.2412 18.3927 29.2412 16.377C29.2412 14.1206 31.4241 13.3066 34.1982 13.3066H35.4004V12.8076C35.4004 11.513 34.9557 10.8652 33.6426 10.8652C32.4778 10.8654 31.905 11.4204 31.7939 12.3818H29.6299C29.815 10.1257 31.6087 9.18262 33.7725 9.18262ZM65.7656 9.18262C68.1699 9.18262 70.334 10.607 70.334 14.0654V14.7129H63.251C63.3251 16.5435 64.2497 17.5791 65.9141 17.5791C67.2641 17.5791 67.9673 17.0428 68.1338 16.0996H70.2969C69.9824 18.1339 68.3366 19.2432 65.8584 19.2432C63.0104 19.2431 60.9571 17.3757 60.957 14.3242V14.1758C60.9572 11.18 63.0102 9.18281 65.7656 9.18262ZM25.9746 9.38574H28.1016V11.0693H25.9746V16.1553C25.9747 17.0058 26.3813 17.3945 27.084 17.3945C27.5277 17.3945 27.8605 17.3384 28.1748 17.209V18.9844C27.8235 19.1138 27.343 19.2246 26.6592 19.2246C24.7358 19.2246 23.7363 18.1894 23.7363 16.3584V11.0693H22.4424V9.38574H23.7363V7.25879H25.9746V9.38574ZM44.8447 9.18262C46.7866 9.18262 48.1552 10.3106 48.1553 12.9736V19.0586H45.918V13.1777C45.918 11.7167 45.3257 11.0508 43.9941 11.0508C42.7365 11.0508 41.7197 11.8273 41.7197 13.3623V19.0586H39.4814V9.38574H41.7197V10.9209C42.1822 9.97783 43.2544 9.18266 44.8447 9.18262ZM83.1152 9.18262C84.8906 9.18262 86.3329 10.2736 86.333 12.9365V19.0586H84.0957V13.085C84.0957 11.6611 83.4854 11.0509 82.376 11.0508C81.2664 11.0508 80.2492 11.7902 80.249 13.2695V19.0586H78.0107V13.085C78.0107 11.661 77.3821 11.0508 76.291 11.0508C75.1814 11.0508 74.1642 11.7902 74.1641 13.2695V19.0586H71.9258V9.38574H74.1641V10.8652C74.6265 9.95915 75.6806 9.18266 77.1045 9.18262C78.3621 9.18262 79.3609 9.71884 79.8418 10.9209C80.5816 9.71886 81.9131 9.18264 83.1152 9.18262ZM34.2529 14.7129C32.5518 14.7129 31.4611 15.1008 31.4609 16.2842C31.4609 17.0979 31.905 17.6348 33.0146 17.6348C34.383 17.6346 35.4004 16.9128 35.4004 15.6738V14.7129H34.2529ZM54.5801 10.9395C52.9158 10.9396 51.9542 12.1417 51.9541 13.8984V14.0469C51.9542 15.8407 53.0643 16.9502 54.5068 16.9502C56.0601 16.95 57.1884 15.8404 57.1885 13.9912V13.8613C57.1884 12.0306 56.189 10.9395 54.5801 10.9395ZM65.7656 10.8105C64.4159 10.8107 63.5101 11.7163 63.2881 13.2139H68.1152C68.0041 11.5497 67.1526 10.8105 65.7656 10.8105ZM10.9814 4.66602C12.1755 4.66602 12.7719 4.66606 13.2285 4.89844C13.6298 5.10187 13.9553 5.42875 14.1602 5.83008C14.3925 6.28672 14.3926 6.88312 14.3926 8.07715V9.34375H0V8.07715C6.52427e-10 6.88313 3.42274e-05 6.28672 0.232422 5.83008C0.435856 5.42875 0.76273 5.10326 1.16406 4.89844C1.6207 4.66605 2.21711 4.66602 3.41113 4.66602H10.9814Z"/>
+</svg>
+                    <h1 class="status-title">Connection request expired</h1>
+                    <p class="status-description">This code expired for security. Ask your agent to reconnect and
+                        scan the new one.</p>
+                </div>
+                <span class="badge badge-warning">
+                    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M10 6.25V10l2.5 1.667" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+          stroke-linejoin="round"/>
+</svg>
+                    Expired
+                </span>
+            </div>
+            <div class="status-footer">
+                <div class="status-actions" data-state="pending">
+                    <button type="button" class="button" id="show_qr">Show QR</button>
+                    <a class="button button-primary" href="tangem://mcp.authorization?user_code=CBZL-LTHV">Open in
+                        Tangem app</a>
+                </div>
+                <p class="secure-note">
+    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M8 1.667 2.667 3.667v4c0 3.2 2.266 5.8 5.333 6.666 3.067-.866 5.333-3.466 5.333-6.666v-4L8 1.667Z"
+              stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="m5.667 8 1.666 1.667L10.333 6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+              stroke-linejoin="round"/>
+    </svg>
+    <span>Secure connection. No keys are shared.</span>
+</p>
+            </div>
+        </section>
+        <aside class="qr-card" data-state="pending">
+            <div class="qr-frame">
+                <img class="qr-image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6AQAAAACgl2eQAAABdUlEQVR4Xu2YW27DMAwECfgAPpKuriP5AAJUztIOErXIdxfQIjDo9eSD5UNOY35Xj9VZtIHSBkobKG2g9H+AESjvBtcZZ+f+dAOI+zg7xjkVlOkFpF9mBeRrCsjsx9Wsgckjtd8N2wGEI1pEOybFekwrQOOfyb4+6/g7ALeuyBzTP948I6DarCqVg0NwtcKcgFy/0VSmp3DZfp89aQEQagNEkXFX0QkgM6pDmie9t6bpAKQOTDbAVLNl7yl3J4DSXMpLmLT+HRyANpUXfsYX488DLyDX79WGui49eo+v+AGEelGh93Qr2AwY7C5dabZO0723nAeQUx9MjQ7Hod7jgRsQdbIr5dBbymexXIBg5DU+VCr0wAooDa2v0Mk49LriBdQhIpN6hYL6lhOgrTU5U/Ar02U/OAAsYZmd8c+cl2I5AZ3BkZ8L7a80PQAC9V5e1yVmABAy/k+//VrFDkAgAfyk5aP/k3gBX7SB0gZKGyhtoOQB/ABVjVfCCOY0ewAAAABJRU5ErkJggg==" alt="QR code"/>
+            </div>
+            <div class="qr-caption">
+                <div class="qr-caption-text">
+                    <span class="text-subheading">Scan QR with Tangem app</span>
+                    <span class="text-caption text-secondary">You can also use phone’s camera</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+<div class="qr-sheet-backdrop" id="qr_sheet_backdrop" hidden></div>
+<div class="qr-sheet" id="qr_sheet" role="dialog" aria-modal="true" aria-label="QR code" hidden>
+    <button type="button" class="icon-button qr-sheet-close" id="hide_qr" aria-label="Close">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+    </button>
+    <div class="qr-frame">
+        <img class="qr-image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6AQAAAACgl2eQAAABdUlEQVR4Xu2YW27DMAwECfgAPpKuriP5AAJUztIOErXIdxfQIjDo9eSD5UNOY35Xj9VZtIHSBkobKG2g9H+AESjvBtcZZ+f+dAOI+zg7xjkVlOkFpF9mBeRrCsjsx9Wsgckjtd8N2wGEI1pEOybFekwrQOOfyb4+6/g7ALeuyBzTP948I6DarCqVg0NwtcKcgFy/0VSmp3DZfp89aQEQagNEkXFX0QkgM6pDmie9t6bpAKQOTDbAVLNl7yl3J4DSXMpLmLT+HRyANpUXfsYX488DLyDX79WGui49eo+v+AGEelGh93Qr2AwY7C5dabZO0723nAeQUx9MjQ7Hod7jgRsQdbIr5dBbymexXIBg5DU+VCr0wAooDa2v0Mk49LriBdQhIpN6hYL6lhOgrTU5U/Ar02U/OAAsYZmd8c+cl2I5AZ3BkZ8L7a80PQAC9V5e1yVmABAy/k+//VrFDkAgAfyk5aP/k3gBX7SB0gZKGyhtoOQB/ABVjVfCCOY0ewAAAABJRU5ErkJggg==" alt="QR code"/>
+    </div>
+    <div class="qr-caption">
+        <div class="qr-caption-text">
+            <span class="text-subheading">Scan QR with Tangem app</span>
+            <span class="text-caption text-secondary">You can also use phone’s camera</span>
+        </div>
+    </div>
+</div>
+<input type="hidden" id="device_code" value="Kg393cvYG5n1EaLxUm9h6GSAri3j2HrdPrdiCXMSuxgdDsBM1Q0oy6_ijjw6de2pZX7rxXbZ9z4r5UbLteqDE3EIahBY5J6tF3253nn657IUdklbkgQeg-slxmj1ndLm"/>
+<input type="hidden" id="token_endpoint" value="/api/v1/mcp/token"/>
+<input type="hidden" id="browser_client_id" value="https://webhook.site/45364e08-40a2-4a7d-8dd6-2635a3179b6b"/>
+<input type="hidden" id="next_url" value="/api/v1/mcp/authorize?client_id=https%3A%2F%2Fwebhook.site%2F45364e08-40a2-4a7d-8dd6-2635a3179b6b&amp;response_type=code&amp;redirect_uri=https%3A%2F%2Fwebhook.site%2F45364e08-40a2-4a7d-8dd6-2635a3179b6b&amp;scope=mcp&amp;state=st4&amp;code_challenge=db-lOQKnXUc4pHwlmjqWfV0p9uS1j-xTxSr2z54spLY&amp;code_challenge_method=S256&amp;resource=https%3A%2F%2Fmcp.tangem.org%2Fmcp"/>
+<script type="text/javascript">
+    function showState(state) {
+        document.querySelectorAll('[data-state]').forEach((element) => {
+            element.hidden = element.dataset.state !== state;
+        });
+        toggleQrSheet(false);
+    }
+
+    function toggleQrSheet(visible) {
+        document.getElementById('qr_sheet').hidden = !visible;
+        document.getElementById('qr_sheet_backdrop').hidden = !visible;
+    }
+
+    function authorize() {
+        let deviceCode = document.getElementById('device_code').value;
+        let tokenEndpoint = document.getElementById('token_endpoint').value;
+        let clientId = document.getElementById('browser_client_id').value;
+        if (deviceCode) {
+            fetch(tokenEndpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams({
+                    grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+                    device_code: deviceCode,
+                    client_id: clientId
+                })
+            }).then((res) => {
+                if (res.ok) {
+                    done();
+                } else {
+                    res.json().catch(() => ({})).then(fail);
+                }
+            }, () => fail({}));
+        }
+    }
+
+    function fail(response) {
+        if (response.error === 'authorization_pending') {
+            console.log('authorization pending, continuing to poll...');
+            authorize.failures = 0;
+        } else if (response.error === 'slow_down') {
+            console.log('slowing down...');
+            authorize.failures = 0;
+            slowDown();
+        } else if (response.error === 'access_denied') {
+            console.log('access denied, stopping...');
+            clear();
+            showState('cancelled');
+        } else if (response.error === 'expired_token') {
+            console.log('expired token, stopping...');
+            clear();
+            showState('expired');
+        } else if (!response.error) {
+            console.log('poll failed with no oauth2 error, retrying...');
+            countFailure();
+        } else {
+            console.log('device flow stopped:', response.error);
+            clear();
+            stop(response.error);
+        }
+    }
+
+    function done() {
+        clear();
+        let nextUrl = document.getElementById('next_url').value;
+        if (nextUrl && nextUrl.charAt(0) === '/' && nextUrl.charAt(1) !== '/' && nextUrl.charAt(1) !== '\\') {
+            window.location.href = nextUrl;
+        } else {
+            window.location.href = '/';
+        }
+    }
+
+    function schedule() {
+        authorize.handler = window.setInterval(authorize, authorize.interval * 1000);
+    }
+
+    function clear() {
+        if (authorize.handler !== null) {
+            window.clearInterval(authorize.handler);
+        }
+    }
+
+    function stop(error) {
+        location.href = '/device_authorize?error=' + encodeURIComponent(error || 'unknown_error');
+    }
+
+    function countFailure() {
+        authorize.failures += 1;
+        if (authorize.failures >= authorize.maxFailures) {
+            clear();
+            stop('unknown_error');
+        }
+    }
+
+    function slowDown() {
+        authorize.interval += 5;
+        clear();
+        schedule();
+    }
+
+    authorize.interval = 5;
+    authorize.handler = null;
+    authorize.failures = 0;
+    authorize.maxFailures = 12;
+
+    document.getElementById('show_qr').addEventListener('click', () => toggleQrSheet(true));
+    document.getElementById('hide_qr').addEventListener('click', () => toggleQrSheet(false));
+    document.getElementById('qr_sheet_backdrop').addEventListener('click', () => toggleQrSheet(false));
+    window.addEventListener('load', schedule);
+</script>
+</body>
+</html>

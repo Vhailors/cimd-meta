@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    with socketserver.TCPServer(('0.0.0.0',80),Hd) as s: s.serve_forever()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 457, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied

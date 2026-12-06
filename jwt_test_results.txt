@@ -1,0 +1,6 @@
+alg_none         -> 401
+hs256_pub        -> 401
+rs256_jku        -> 401
+rs256_x5u        -> 401
+rs256_kidprod    -> 401
+rs256_nokid      -> 401

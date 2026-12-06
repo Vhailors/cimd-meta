@@ -1,0 +1,14 @@
+{
+  "client_id": "https://gist.githubusercontent.com/Vhailors/2fc83ffcb7b1555fc4a7acd27b063cb6/raw/client.json",
+  "client_name": "rc-aud-probe-client",
+  "token_endpoint_auth_method": "none",
+  "grant_types": [
+    "client_credentials"
+  ],
+  "response_types": [],
+  "scope": [
+    "mcp:read",
+    "mcp:write"
+  ],
+  "redirect_uris": []
+}

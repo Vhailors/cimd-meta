@@ -1,0 +1,8 @@
+{
+  "client_id": "https://jsonblob.com/api/jsonBlob/REPLACEME",
+  "client_name": "authz-research-probe",
+  "grant_types": ["client_credentials"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "mcp"
+}
